@@ -1,6 +1,6 @@
-// Keeps a rendered copy of the book. Every SYNC_INTERVAL the content repository is fetched (shallow,
-// one branch); when its commit changes, `mdbook build` renders it into a new directory and the app
-// switches to it. The previous build keeps serving until the new one succeeds, so a broken push
+// Keeps a rendered copy of the book. Every SYNC_INTERVAL_SECONDS (default 15 minutes) the content
+// repository is fetched (shallow, one branch); when its commit changes, `mdbook build` renders it
+// into a new directory and the app switches to it. The previous build keeps serving until the new one succeeds, so a broken push
 // never takes the book offline: the error shows in the metrics and the logs instead.
 //
 // The repository is private: CONTENT_SSH_KEY holds a read-only deploy key (homelab-gitops
@@ -121,7 +121,7 @@ export function createBook({
     return running;
   }
 
-  function start(intervalMs = Number.parseInt(process.env.SYNC_INTERVAL_SECONDS ?? "60", 10) * 1000) {
+  function start(intervalMs = Number.parseInt(process.env.SYNC_INTERVAL_SECONDS ?? "900", 10) * 1000) {
     syncOnce();
     timer = setInterval(syncOnce, Math.max(intervalMs, 10_000));
     timer.unref();

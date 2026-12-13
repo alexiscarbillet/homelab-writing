@@ -4,7 +4,7 @@ Our writing as a book: Markdown in a private repository, rendered by [mdBook](ht
 and served to the household behind certificate sign-in.
 
 - **Writing:** edit the private content repository in VS Code and push. The app fetches it every
-  minute and renders a new build when the commit changes.
+  15 minutes and renders a new build when the commit changes.
 - **Safe updates:** a build that fails keeps the previous version online; the error shows in the
   metrics (`homelab_writing_sync_error`) and the logs.
 - **Read-only:** every personal certificate (admin or member) can read; device certificates get 403.
@@ -28,7 +28,7 @@ This repository holds only the app. Nothing in it is private.
 | `CONTENT_BRANCH` | `main` | Branch to render |
 | `CONTENT_SSH_KEY` | (none) | Private deploy key (read-only), from a Secret |
 | `KNOWN_HOSTS` | github.com's ed25519 key | Trusted SSH host keys |
-| `SYNC_INTERVAL_SECONDS` | `60` | Fetch interval (minimum 10) |
+| `SYNC_INTERVAL_SECONDS` | `900` | Fetch interval (minimum 10) |
 | `WORK_DIR` | `/work` | Writable folder for the clone and the builds |
 | `IDENTITY_REQUIRED` | (unset) | `true` in the cluster: trust only Traefik's certificate header |
 | `DEV_IDENTITY` | (unset) | Locally, e.g. `member:bob` |
