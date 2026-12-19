@@ -53,6 +53,13 @@ test("serves the book to personal certificates only", async (t) => {
   const dirIndex = await fetch(`${base}/part1/`, { headers: { [CERT_HEADER]: personal("admin", "alice") } });
   assert.equal(await dirIndex.text(), "<p>part one</p>");
 
+  const redirect = await fetch(`${base}/part1?q=1`, {
+    redirect: "manual",
+    headers: { [CERT_HEADER]: personal("member", "bob") }
+  });
+  assert.equal(redirect.status, 302);
+  assert.equal(redirect.headers.get("location"), "/part1/?q=1");
+
   const css = await fetch(`${base}/book.css`, { headers: { [CERT_HEADER]: personal("member", "bob") } });
   assert.match(css.headers.get("content-type"), /text\/css/);
 

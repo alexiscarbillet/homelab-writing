@@ -1,8 +1,11 @@
 # homelab-writing
 
-Our writing as a book: Markdown in a private repository, rendered by [mdBook](https://rust-lang.github.io/mdBook/)
+Our writing as a library of books: Markdown in a private repository, rendered by [mdBook](https://rust-lang.github.io/mdBook/)
 and served to the household behind certificate sign-in.
 
+- **Multiple books:** put each book in its own top-level folder containing a `book.toml`. Each book
+  is served at `/<folder>/` and a library index page is generated at `/`. If `book.toml` sits at the
+  repository root instead, it renders as a single book at `/`.
 - **Writing:** edit the private content repository in VS Code and push. The app fetches it every
   15 minutes and renders a new build when the commit changes.
 - **Safe updates:** a build that fails keeps the previous version online; the error shows in the

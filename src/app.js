@@ -73,13 +73,15 @@ export function resolveInside(root, pathname) {
 async function fileFor(root, pathname) {
   const target = resolveInside(root, pathname);
   if (!target) return null;
+  const base = resolve(root);
+  const relPath = target === base ? "" : target.slice(base.length + sep.length).split(sep).join("/");
   try {
     const info = await stat(target);
-    if (info.isFile()) return { path: target, size: info.size };
+    if (info.isFile()) return { path: target, size: info.size, isDirIndex: false, relPath };
     if (info.isDirectory()) {
       const index = join(target, "index.html");
       const indexInfo = await stat(index);
-      if (indexInfo.isFile()) return { path: index, size: indexInfo.size };
+      if (indexInfo.isFile()) return { path: index, size: indexInfo.size, isDirIndex: true, relPath };
     }
   } catch {
     return null;
@@ -112,7 +114,7 @@ export function createApp({ book, env = process.env } = {}) {
   const server = createServer(async (request, response) => {
     response.count = count;
     try {
-      const { pathname } = new URL(request.url, "http://localhost");
+      const { pathname, search } = new URL(request.url, "http://localhost");
       if (request.method === "GET" && pathname === "/healthz") {
         return send(response, 200, JSON.stringify({ status: "ok" }), "application/json; charset=utf-8");
       }
@@ -142,7 +144,14 @@ export function createApp({ book, env = process.env } = {}) {
           response.writeHead(404, { ...SECURITY_HEADERS, "Content-Type": TYPES[".html"], "Cache-Control": "no-cache" });
           return createReadStream(notFound.path).pipe(response);
         }
-        return send(response, 404, page("Not found", "This page is not in the book."));
+        return send(response, 404, page("Not found", 'This page is not here. <a href="/">Back to the library</a>.'));
+      }
+      // mdBook emits relative asset/chapter links, so a book folder URL needs its trailing slash.
+      if (file.isDirIndex && file.relPath && !pathname.endsWith("/")) {
+        const location = `/${file.relPath.split("/").map(encodeURIComponent).join("/")}/${search}`;
+        count(302);
+        response.writeHead(302, { ...SECURITY_HEADERS, Location: location, "Cache-Control": "no-store" });
+        return response.end();
       }
       count(200);
       response.writeHead(200, {
